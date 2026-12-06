@@ -328,3 +328,58 @@ B хэсэгт 13 үндсэн шилжилтийг тусгайлан сонг�
 
 Бүх богино prefix нь тусдаа дараалал болж шалгагдсан.
 Starter эх кодыг энэ шатанд өөрчлөөгүй.
+
+## D. Алдаа засах ба дахин баталгаажуулах
+
+### D.1. Регресс тест — RED
+
+Model checker-ийн олсон хамгийн богино сөрөг жишээг
+GumballMachineTest.java файлд тусдаа JUnit тест болгон нэмсэн.
+
+Тестийн нэр: `regressionLastGumballClearsCoin`
+
+Эхний бохины тоо: 1.
+
+Үйлдлийн дараалал: insertCoin() → turnCrank().
+
+Тест нь SOLD_OUT төлөв, бохины үлдэгдэл 0,
+dispensed утга 1 болон hasCoin=false байхыг шалгана.
+
+Алдаа засахаас өмнө ажиллуулсан команд:
+
+```bash
+mvn test -Dtest=GumballMachineTest 2>&1 | tee results/mvn-test-regression-red.txt
+```
+
+Бодит үр дүн:
+
+```text
+Tests run: 19, Failures: 2, Errors: 0, Skipped: 0
+BUILD FAILURE
+```
+
+Унасан тестүүд:
+
+1. readyTurnCrankToSoldOut
+2. regressionLastGumballClearsCoin
+
+Регресс тестийн алдааны мэдээлэл:
+
+```text
+I3: SOLD_OUT must not retain a coin
+expected: <false> but was: <true>
+```
+
+| Үзүүлэлт | Үр дүн |
+|---|---:|
+| Нийт тест | 19 |
+| Амжилттай | 17 |
+| Унасан | 2 |
+| Errors | 0 |
+| Skipped | 0 |
+
+Нотолгоо: [results/mvn-test-regression-red.txt](results/mvn-test-regression-red.txt)
+
+Регресс тест нь алдааг засахаас өмнө унаж байгааг
+баталгаажуулсан. Энэ шатанд src/main доторх
+starter эх кодыг өөрчлөөгүй.
