@@ -105,3 +105,98 @@ refill(n <= 0) нь бүх төлөвт false буцааж, төлөв боло�
 | I3 | hasCoin == (state == READY) | Зоостой байх нь READY төлөвтэй эквивалент |
 
 FSM загварыг starter кодын толгой хэсэгт өгсөн спецификаци болон инвариантуудад үндэслэн боловсруулсан.
+
+## B. Загварт суурилсан шилжилтийн тест
+
+### B.1. Шилжилтийн хүснэгт
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|---|---|---|---|---|
+| S1 | Эхлэл | constructor | n > 0 | IDLE | `initialPositiveToIdle` |
+| S2 | Эхлэл | constructor | n == 0 | SOLD_OUT | `initialZeroToSoldOut` |
+| T1 | IDLE | insertCoin | — | READY | `idleInsertCoinToReady` |
+| T2 | IDLE | ejectCoin | — | IDLE | `idleEjectCoinStaysIdle` |
+| T3 | IDLE | turnCrank | — | IDLE | `idleTurnCrankStaysIdle` |
+| T4 | IDLE | refill | n > 0 | IDLE | `idleRefillStaysIdle` |
+| T5 | READY | insertCoin | — | READY | `readyInsertCoinStaysReady` |
+| T6 | READY | ejectCoin | — | IDLE | `readyEjectCoinToIdle` |
+| T7 | READY | turnCrank | gumballs > 1 | IDLE | `readyTurnCrankToIdle` |
+| T8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | `readyTurnCrankToSoldOut` |
+| T9 | READY | refill | n > 0 | READY | `readyRefillStaysReady` |
+| T10 | SOLD_OUT | insertCoin | — | SOLD_OUT | `soldOutInsertCoinStaysSoldOut` |
+| T11 | SOLD_OUT | ejectCoin | — | SOLD_OUT | `soldOutEjectCoinStaysSoldOut` |
+| T12 | SOLD_OUT | turnCrank | — | SOLD_OUT | `soldOutTurnCrankStaysSoldOut` |
+| T13 | SOLD_OUT | refill | n > 0 | IDLE | `soldOutRefillToIdle` |
+
+### B.2. Нэмэлт guard тестүүд
+
+| ID | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|---|---|---|---|---|
+| G1 | IDLE | refill | n <= 0 | IDLE | `idleInvalidRefill` |
+| G2 | READY | refill | n <= 0 | READY | `readyInvalidRefill` |
+| G3 | SOLD_OUT | refill | n <= 0 | SOLD_OUT | `soldOutInvalidRefill` |
+
+Нэмэлт тест бүр refill(0), refill(-1) үйлдлийг шалгана.
+Бүх тохиолдолд false буцааж, төлөв, зоос, үлдэгдэл болон dispensed утга өөрчлөгдөхгүй байх ёстой.
+
+### B.3. Тестийн ажиллуулалт
+
+Команд:
+
+```bash
+mvn clean test 2>&1 | tee results/mvn-test-B.txt
+```
+
+Бодит үр дүн:
+
+```text
+Tests run: 18, Failures: 1, Errors: 0, Skipped: 0
+BUILD FAILURE
+```
+
+| Үзүүлэлт | Үр дүн |
+|---|---:|
+| Үндсэн шилжилт | 13/13 |
+| Шилжилтийн хамралт | 100% |
+| Эхлэлийн шилжилт | 2/2 |
+| Нэмэлт guard тест | 3 |
+| Нийт тест | 18 |
+| Амжилттай тест | 17 |
+| Унасан тест | 1 |
+| Errors | 0 |
+| Skipped | 0 |
+
+Нотолгоо: [results/mvn-test-B.txt](results/mvn-test-B.txt)
+
+### B.4. Илэрсэн алдаа
+
+Унасан тест: `readyTurnCrankToSoldOut`
+
+Унасан assertion:
+
+```java
+assertFalse(m.hasCoin());
+```
+
+Бодит гаралт:
+
+```text
+GumballMachineTest.readyTurnCrankToSoldOut:108
+expected: <false> but was: <true>
+```
+
+Нэг бохьтой машинд зоос оруулж, бариул эргүүлэхэд
+машин SOLD_OUT төлөвт шилжсэн боловч hasCoin нь true
+хэвээр үлдсэн. Энэ нь I3 инвариантыг зөрчсөн.
+
+### B.5. Тест юу баталсан, юу баталж чадаагүй вэ?
+
+Загварт тодорхойлсон 13 үндсэн шилжилт бүгд тестээр
+гүйцэтгэгдэж, 100 хувийн шилжилтийн хамралт хангагдсан.
+READY-ээс SOLD_OUT руу шилжих үед hasCoin утгыг шалгасан
+assertion нь I3 инвариантын зөрчлийг илрүүлсэн.
+Гэхдээ шилжилтийн 100 хувийн хамралт нь бүх боломжит
+үйлдлийн дараалалд инвариантууд биелэхийг батлахгүй.
+
+Starter эх кодыг энэ шатанд өөрчлөөгүй бөгөөд
+алдаатай тестийн гаралтыг нотолгоо болгон хадгалсан.
